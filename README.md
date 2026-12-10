@@ -16,3 +16,6 @@ Hand tracking uses MediaPipe Hands, loaded from a public CDN.
 ## Copyright
 
 © 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell. See LICENSE.
+
+## Fonts
+Fonts are bundled in `fonts/` (free, SIL Open Font Licence), so the app makes no outside font requests.

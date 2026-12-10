@@ -179,13 +179,15 @@ const violin={
     const y=H*.52,amp=VI.gain*14,x0=W*.12,x1=W*.88,sk=ctx.createLinearGradient(x0,0,x1,0);sk.addColorStop(0,'rgba(233,201,135,.15)');sk.addColorStop(.5,'rgba(255,240,200,.95)');sk.addColorStop(1,'rgba(233,201,135,.15)');
     ctx.strokeStyle=sk;ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();
     for(let i=0;i<=50;i++){const u=i/50,x=lerp(x0,x1,u),yy=y+Math.sin(u*Math.PI)*Math.sin(VI.t*70)*amp;if(i)ctx.lineTo(x,yy);else ctx.moveTo(x,yy);}ctx.stroke();
-    if(VI.gain>.05){ctx.globalCompositeOperation='lighter';ctx.strokeStyle='rgba(217,164,65,'+VI.gain*.45+')';ctx.lineWidth=12;ctx.beginPath();ctx.moveTo(x0,y);ctx.lineTo(x1,y);ctx.stroke();ctx.globalCompositeOperation='source-over';}
+    if(VI.gain>.05){ctx.globalCompositeOperation='lighter';ctx.strokeStyle='rgba(217,164,65,'+VI.gain*.45+')';ctx.lineWidth=12;ctx.beginPath();ctx.moveTo(x0,y);ctx.lineTo(x1,y);ctx.stroke();const gx=VI.bowX,gr=50+VI.gain*130,gg=ctx.createRadialGradient(gx,y,0,gx,y,gr);gg.addColorStop(0,'rgba(255,225,160,'+VI.gain*.55+')');gg.addColorStop(1,'rgba(217,164,65,0)');ctx.fillStyle=gg;ctx.fillRect(gx-gr,y-gr,gr*2,gr*2);
+      for(let k=0;k<3;k++){const ph=(VI.t*1.4+k/3)%1;ctx.strokeStyle='rgba(255,225,160,'+(1-ph)*VI.gain*.5+')';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(gx,y,30+ph*220,8+ph*46,0,0,7);ctx.stroke();}
+      ctx.globalCompositeOperation='source-over';}
     // the bow
     if(hands.length){const bx=VI.bowX;ctx.save();ctx.translate(bx,y);ctx.rotate(-.22);ctx.lineCap='round';
       ctx.strokeStyle='#7a4b2a';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(-W*.22,0);ctx.lineTo(W*.22,0);ctx.stroke();
       ctx.strokeStyle='#f6ead2';ctx.lineWidth=2.4;ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(-W*.22,5);ctx.lineTo(W*.22,5);ctx.stroke();ctx.setLineDash([]);
       ctx.fillStyle='#d9a441';ctx.fillRect(-W*.22-10,-7,14,14);ctx.restore();}
-    ctx.globalCompositeOperation='lighter';VI.parts.forEach(p=>{ctx.fillStyle='rgba(255,215,140,'+p.l*.8+')';ctx.beginPath();ctx.arc(p.x,p.y,2,0,7);ctx.fill();});ctx.globalCompositeOperation='source-over';
+    ctx.globalCompositeOperation='lighter';VI.parts.forEach(p=>{ctx.fillStyle='rgba(255,215,140,'+p.l*.8+')';ctx.beginPath();ctx.arc(p.x,p.y,1.5+p.l*2.5,0,7);ctx.fill();});ctx.globalCompositeOperation='source-over';
     drawHands('#f6ead2',.22);
     hands.forEach((h,i)=>{ctx.strokeStyle=(hands.length>1&&i===0)||hands.length===1?'#d9a441':'#e88a56';ctx.lineWidth=2.4;ctx.beginPath();ctx.arc(h.x,h.y,22,0,7);ctx.stroke();});
   }
