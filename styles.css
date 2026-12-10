@@ -41,3 +41,6 @@ footer a,.foot a{display:inline-block;padding:14px 6px;margin:-14px -6px}
 
 /* tool-book animation tip: press scale 0.97 (individual property, safe with any transform) */
 button:not(:disabled):active{scale:.97;transition:scale .12s cubic-bezier(.32,.72,0,1)}
+
+/* no visible scroll bars (scrolling still works) */
+*{scrollbar-width:none}*::-webkit-scrollbar{display:none}
