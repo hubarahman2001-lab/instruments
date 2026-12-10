@@ -21,4 +21,4 @@ Hand tracking uses MediaPipe Hands, loaded from a public CDN.
 Fonts are bundled in `fonts/` (free, SIL Open Font Licence), so the app makes no outside font requests.
 
 ## Design resources used
-Built and restyled from the shared tool book (claude-shared TOOLS.md and inspiration/): the motion rulebook (ease-out `cubic-bezier(.32,.72,0,1)` where animated, press scale 0.97, never animate from scale 0, reduced motion respected), self-hosted fonts instead of Google Fonts, hand-drawn SVG icons instead of emoji, and the house rules in RULEBOOK.md (own look per app, 44px tap targets, visible focus rings).
+Checked on 10 Dec 2026 against the free design skills saved in the tool book, read in full: Emil Kowalski's animation review rules (strong ease-out curves, no animation from scale 0, no ease-in on UI, press scale 0.97, reduced motion respected) and Charles' design-principles floors (44px touch targets, 12px minimum text, 16px inputs, hover effects only on real pointers, visible focus, pinch-zoom never locked). Plus the house rules in RULEBOOK.md: drawn SVG icons instead of emoji, self-hosted fonts, its own look.
