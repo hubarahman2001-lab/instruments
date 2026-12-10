@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<!-- © 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="copyright" content="© 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell.">
+<title>Air Instruments</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231a0f1e'/%3E%3Cpath d='M9 24c-2-6 2-9 4-12l6-6 3 3-6 6c-3 2-6 6-7 9z' fill='%23d9a441'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<canvas id="cv"></canvas>
+<video id="vid" playsinline muted></video>
+
+<main id="menu">
+  <div class="beam b1"></div><div class="beam b2"></div>
+  <header>
+    <h1>Air Instruments</h1>
+    <p>Play music with nothing in your hands. Pick an instrument, allow the camera, and hold your hands up like you are holding it.</p>
+  </header>
+  <div class="cards">
+    <button class="card guitar" data-go="guitar" aria-label="Open the air guitar">
+      <svg viewBox="0 0 120 120" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M70 52 104 14" stroke="#7a4b2a" stroke-width="9"/><path d="M70 52 104 14" stroke="#e9c987" stroke-width="2.4" stroke-dasharray="2 7"/>
+        <path d="M100 8l12 10-6 6-12-10z" fill="#d9a441" stroke="#8a6320" stroke-width="2"/>
+        <path d="M50 44c10-4 16 4 20 12 8-2 14 6 10 16-1 4 3 8 0 14-5 12-22 20-38 14-14-5-22-22-12-34 4-5 10-4 13-8 2-5 2-10 7-14z" fill="#b5532c" stroke="#e88a56" stroke-width="3"/>
+        <circle cx="48" cy="76" r="9" fill="#1a0f1e" stroke="#e9c987" stroke-width="3"/><path d="M58 90l14-10M54 96l16-12" stroke="#e9c987" stroke-width="3"/>
+      </svg>
+      <h2>Air Guitar</h2>
+      <p>One hand picks the chord by where it sits across the screen. The other strums up and down. Real guitar strings, no guitar.</p>
+      <span class="go"><i>Play</i></span>
+    </button>
+    <button class="card violin" data-go="violin" aria-label="Open the invisible violin">
+      <svg viewBox="0 0 120 120" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M50 14h20v30" stroke="#7a4b2a" stroke-width="8"/><circle cx="60" cy="10" r="6" fill="#d9a441"/>
+        <path d="M60 36c-9 0-14 6-12 13 1 5-5 7-5 15 0 6 5 8 5 12 0 8-5 14 4 18 7 4 20 4 24 0 8-6 4-10 4-18 0-4 5-6 5-12 0-8-6-10-5-15 2-7-3-13-12-13z" fill="#a8452a" stroke="#e88a56" stroke-width="3"/>
+        <path d="M54 66c-3 4-3 12 0 16M66 66c3 4 3 12 0 16" stroke="#1a0f1e" stroke-width="3"/><path d="M60 40v58" stroke="#e9c987" stroke-width="1.6"/>
+        <path d="M14 104 106 82" stroke="#e9c987" stroke-width="3"/><path d="M14 104 106 82" stroke="#7a4b2a" stroke-width="1.2" stroke-dasharray="4 5"/>
+      </svg>
+      <h2>Invisible Violin</h2>
+      <p>Raise or lower one hand to slide between notes. Sweep the other hand side to side like a bow: the faster you bow, the louder it sings.</p>
+      <span class="go"><i>Play</i></span>
+    </button>
+  </div>
+  <footer>© 2026 Huba Rahman · <a href="https://hubarahman2001-lab.github.io/portfolio/">See more of my work</a></footer>
+</main>
+
+<div id="hud" class="hide">
+  <button class="pill" id="back" aria-label="Back to the menu"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3 5 8l5 5"/></svg>Menu</button>
+  <div class="title" id="title"></div>
+  <button class="pill icon" id="snd" aria-label="Sound on or off"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.5h2.5L8.5 3.5v9L5 9.5H2.5z"/><path id="sndw" d="M11 5.5a3.5 3.5 0 0 1 0 5"/></svg></button>
+  <div class="pill status" id="status"><span id="stxt"></span></div>
+</div>
+<div id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
