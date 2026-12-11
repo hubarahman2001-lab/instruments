@@ -93,13 +93,14 @@ const GT={chord:0,amp:[0,0,0,0,0,0],cool:0,sparks:[],t:0,flash:0};
 function strum(dir,power){
   const ch=CHORDS[GT.chord][1],order=dir>0?[0,1,2,3,4,5]:[5,4,3,2,1,0];let n=0;
   order.forEach(s=>{if(ch[s]<0)return;const f=OPEN[s]*Math.pow(2,ch[s]/12);pluck(f,.22+power*.3,n*.016);
-    const sy=guitarY(s);setTimeout(()=>{GT.amp[s]=1;for(let i=0;i<5;i++)GT.sparks.push({x:W*(.18+Math.random()*.64),y:sy,vx:(Math.random()-.5)*120,vy:dir*(60+Math.random()*180),l:1});},n*16);n++;});
+    const sy=guitarY(s);setTimeout(()=>{GT.amp[s]=1;for(let i=0;i<5;i++)GT.sparks.push({x:gCol()+W*(.1+Math.random()*.7),y:sy,vx:(Math.random()-.5)*120,vy:dir*(60+Math.random()*180),l:1});},n*16);n++;});
   GT.flash=1;
 }
+const gCol=()=>clamp(W*.17,92,150),gBy=()=>H*.6/5;
 function guitarY(s){return H*.34+s*(H*.36/5);}
 const guitar={
   title:'Air Guitar',
-  enter(){GT.amp=[0,0,0,0,0,0];GT.sparks=[];GT.prev={};GT.sc=[0,0,0,0,0,0];toast('Point and sweep','1. Point your index finger at a chord name at the bottom to pick it. 2. Sweep your finger up or down across the strings to play. Mouse: click a chord, then drag across the strings.',8000);},
+  enter(){GT.amp=[0,0,0,0,0,0];GT.sparks=[];GT.prev={};GT.sc=[0,0,0,0,0,0];toast('Point and sweep','1. Point your index finger at a chord name down the left side to pick it. 2. Sweep your finger up or down across the strings to play. Mouse: click a chord, then drag across the strings.',8000);},
   exit(){},
   update(dt){
     GT.t+=dt;GT.flash=Math.max(0,GT.flash-dt*3);
@@ -110,8 +111,8 @@ const guitar={
       if(h.mouse){if(!MS.down)return;tp={x:MS.x,y:MS.y};}
       else{const P=h.pts;if(!(pkd(P[0],P[8])>pkd(P[0],P[6])*1.1))return;tp=P[8];}
       const pv=GT.prev[hi];seen[hi]=1;
-      if(tp.y>H-120){GT.chord=clamp(Math.floor(tp.x/W*5),0,4);}
-      else if(pv&&tp.x>W*.08&&tp.x<W*.92){
+      if(tp.x<gCol()){if(tp.y>H*.26)GT.chord=clamp(Math.floor((tp.y-H*.3)/gBy()),0,4);}
+      else if(pv&&tp.x>gCol()+10&&tp.x<W*.96){
         const spd=Math.hypot(tp.x-pv.x,tp.y-pv.y)/Math.max(dt,.001),dir=tp.y>pv.y?1:-1,ch=CHORDS[GT.chord][1];
         for(let s=0;s<6;s++){const y=guitarY(s);if(((pv.y<y&&tp.y>=y)||(pv.y>y&&tp.y<=y))&&GT.sc[s]<=0&&ch[s]>=0){GT.sc[s]=.09;
           pluck(OPEN[s]*Math.pow(2,ch[s]/12),.22+clamp(spd/(H*3),0,1)*.3,0);GT.amp[s]=1;GT.flash=.6;
@@ -125,16 +126,16 @@ const guitar={
   },
   draw(){
     backdrop('#1c0f20','#2d1530','brightness(.42) saturate(.8) sepia(.35)');
-    // chord zones along the bottom
-    const zw=W/5,zy=H-92,act=GT.chord;
-    for(let i=0;i<5;i++){const on=i===act;ctx.fillStyle=on?'rgba(217,164,65,.28)':'rgba(30,17,34,.5)';ctx.strokeStyle=on?'#d9a441':'rgba(233,201,135,.2)';ctx.lineWidth=on?2:1;
-      ctx.beginPath();ctx.roundRect(i*zw+6,zy,zw-12,64,[18,6,18,6]);ctx.fill();ctx.stroke();
-      ctx.fillStyle=on?'#fff3d2':'#b7a487';ctx.font='italic '+(on?30:24)+'px Georgia,serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(CHORDS[i][0],i*zw+zw/2,zy+33);}
+    // chord buttons stacked down the left side
+    const cw=gCol(),bh=gBy(),act=GT.chord;
+    for(let i=0;i<5;i++){const on=i===act,y=H*.3+i*bh;ctx.fillStyle=on?'rgba(217,164,65,.3)':'rgba(30,17,34,.55)';ctx.strokeStyle=on?'#d9a441':'rgba(233,201,135,.25)';ctx.lineWidth=on?2:1;
+      ctx.beginPath();ctx.roundRect(10,y+4,cw-14,bh-8,[18,6,18,6]);ctx.fill();ctx.stroke();
+      ctx.fillStyle=on?'#fff3d2':'#b7a487';ctx.font='italic '+(on?32:26)+'px Georgia,serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(CHORDS[i][0],10+(cw-14)/2,y+bh/2);}
     // big chord name
     ctx.fillStyle='rgba(246,234,210,'+(.55+GT.flash*.45)+')';ctx.font='italic '+Math.round(clamp(H*.11,56,110))+'px Georgia,serif';ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillText(CHORDS[act][0],W/2,H*.24);
     // strings
     for(let s=0;s<6;s++){
-      const y=guitarY(s),a=GT.amp[s]*(10-s),th=3.4-s*.4,x0=W*.1,x1=W*.9;
+      const y=guitarY(s),a=GT.amp[s]*(10-s),th=3.4-s*.4,x0=gCol()+W*.04,x1=W*.94;
       const sk=ctx.createLinearGradient(x0,0,x1,0);sk.addColorStop(0,'rgba(233,201,135,.15)');sk.addColorStop(.5,'rgba(255,240,200,.95)');sk.addColorStop(1,'rgba(233,201,135,.15)');
       ctx.strokeStyle=sk;ctx.lineWidth=th;ctx.lineCap='round';ctx.beginPath();
       for(let i=0;i<=40;i++){const u=i/40,x=lerp(x0,x1,u);const yy=y+Math.sin(u*Math.PI)*Math.sin(GT.t*60+s*2)*a;if(i)ctx.lineTo(x,yy);else ctx.moveTo(x,yy);}
