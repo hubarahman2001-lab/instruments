@@ -99,15 +99,27 @@ function strum(dir,power){
 function guitarY(s){return H*.34+s*(H*.36/5);}
 const guitar={
   title:'Air Guitar',
-  enter(){GT.amp=[0,0,0,0,0,0];GT.sparks=[];toast('Hold your hands like a guitar','Slide one hand left and right to pick the chord. Swipe the other hand up and down to strum. Mouse: move left and right, swipe up and down.',6500);},
+  enter(){GT.amp=[0,0,0,0,0,0];GT.sparks=[];GT.prev={};GT.sc=[0,0,0,0,0,0];toast('Point and sweep','1. Point your index finger at a chord name at the bottom to pick it. 2. Sweep your finger up or down across the strings to play. Mouse: click a chord, then drag across the strings.',8000);},
   exit(){},
   update(dt){
-    GT.t+=dt;GT.cool=Math.max(0,GT.cool-dt);GT.flash=Math.max(0,GT.flash-dt*3);
-    if(!hands.length)return;
-    const ch=hands[0],st=hands[hands.length-1];
-    GT.chord=clamp(Math.floor(ch.x/W*5),0,4);
-    const sp=Math.abs(st.vy);
-    if(sp>H*1.15&&GT.cool<=0&&Math.abs(st.vy)>Math.abs(st.vx)*.8){strum(st.vy>0?1:-1,clamp(sp/(H*3),0,1));GT.cool=.16;}
+    GT.t+=dt;GT.flash=Math.max(0,GT.flash-dt*3);
+    for(let s=0;s<6;s++)GT.sc[s]=Math.max(0,GT.sc[s]-dt);
+    const seen={};
+    hands.forEach((h,hi)=>{
+      let tp;
+      if(h.mouse){if(!MS.down)return;tp={x:MS.x,y:MS.y};}
+      else{const P=h.pts;if(!(pkd(P[0],P[8])>pkd(P[0],P[6])*1.1))return;tp=P[8];}
+      const pv=GT.prev[hi];seen[hi]=1;
+      if(tp.y>H-120){GT.chord=clamp(Math.floor(tp.x/W*5),0,4);}
+      else if(pv&&tp.x>W*.08&&tp.x<W*.92){
+        const spd=Math.hypot(tp.x-pv.x,tp.y-pv.y)/Math.max(dt,.001),dir=tp.y>pv.y?1:-1,ch=CHORDS[GT.chord][1];
+        for(let s=0;s<6;s++){const y=guitarY(s);if(((pv.y<y&&tp.y>=y)||(pv.y>y&&tp.y<=y))&&GT.sc[s]<=0&&ch[s]>=0){GT.sc[s]=.09;
+          pluck(OPEN[s]*Math.pow(2,ch[s]/12),.22+clamp(spd/(H*3),0,1)*.3,0);GT.amp[s]=1;GT.flash=.6;
+          for(let i=0;i<6;i++)GT.sparks.push({x:tp.x+(Math.random()-.5)*40,y,vx:(Math.random()-.5)*140,vy:dir*(40+Math.random()*160),l:1});}}
+      }
+      GT.prev[hi]={x:tp.x,y:tp.y};
+    });
+    Object.keys(GT.prev).forEach(k=>{if(!seen[k])delete GT.prev[k];});
     for(let i=0;i<6;i++)GT.amp[i]*=1-dt*2.2;
     GT.sparks.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt*1.6;});GT.sparks=GT.sparks.filter(p=>p.l>0);
   },
@@ -131,7 +143,8 @@ const guitar={
     }
     ctx.globalCompositeOperation='lighter';GT.sparks.forEach(p=>{ctx.fillStyle='rgba(255,205,110,'+p.l+')';ctx.beginPath();ctx.arc(p.x,p.y,2.4,0,7);ctx.fill();});ctx.globalCompositeOperation='source-over';
     drawHands('#f6ead2',.22);
-    hands.forEach((h,i)=>{ctx.strokeStyle=(hands.length>1&&i===0)||hands.length===1?'#d9a441':'#e88a56';ctx.lineWidth=2.4;ctx.beginPath();ctx.arc(h.x,h.y,22,0,7);ctx.stroke();});
+    hands.forEach(h=>{const p=h.mouse?{x:h.x,y:h.y}:h.pts[8];ctx.fillStyle='#d9a441';ctx.beginPath();ctx.arc(p.x,p.y,10,0,7);ctx.fill();ctx.strokeStyle='#fff3d2';ctx.lineWidth=2.5;ctx.stroke();});
+    ctx.fillStyle='rgba(183,164,135,.9)';ctx.font='italic 15px Fraunces,Georgia,serif';ctx.textAlign='center';ctx.fillText('Touch a chord, then sweep the strings',W/2,H*.31-24);
   }
 };
 
@@ -239,7 +252,7 @@ const pkd=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const piano={
   title:'Air Piano',
   enter(){Object.keys(PN.voices).forEach(i=>noteOff(PN.voices[i]));PN.voices={};PN.tipKey={};PN.parts=[];PN.glow=[];PN.pc={};pnLayout();PN.W=W;
-    toast('Touch the keys','Hold your hands up so your fingertips reach the piano. Show a peace sign to change the sound. Mouse: click and drag across the keys.');},
+    toast('Touch the keys','Point with your index finger and touch a key: one finger plays one key, the other fingers are ignored. Use both hands for two notes. Show a peace sign to change the sound. Mouse: click and drag across the keys.');},
   exit(){Object.keys(PN.voices).forEach(i=>noteOff(PN.voices[i]));PN.voices={};PN.tipKey={};},
   update(dt){
     if(PN.W!==W||PN.H!==H){pnLayout();PN.W=W;PN.H=H;}
@@ -247,7 +260,7 @@ const piano={
     hands.forEach((h,hi)=>{
       if(h.mouse){if(MS.down)tips.m={x:MS.x,y:MS.y};return;}
       const P=h.pts,pm=pkd(P[0],P[9])||1;
-      [4,8,12,16,20].forEach((ti,j)=>{if(j===0||pkd(P[0],P[ti])>pkd(P[0],P[ti-2])*1.1)tips[hi+'_'+ti]=P[ti];});
+      if(pkd(P[0],P[8])>pkd(P[0],P[6])*1.1)tips[hi+'_8']=P[8];
       const peace=pkd(P[0],P[8])>pm*1.5&&pkd(P[0],P[12])>pm*1.5&&pkd(P[0],P[16])<pm*1.3&&pkd(P[0],P[20])<pm*1.3&&pkd(P[8],P[12])>pkd(P[5],P[9])*.5;
       const M=PN.pc[hi]||(PN.pc[hi]={t:0,on:false});M.t=peace?Math.min(M.t+dt,2):0;const on=M.t>.2;if(on&&!M.on)nextVoice();M.on=on;
     });
@@ -279,7 +292,7 @@ const piano={
     // sound name: tap it, or show a peace sign, to change
     ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillStyle='rgba(246,234,210,'+(.6+PN.flash*.4)+')';ctx.font='italic '+Math.round(clamp(H*.08,40,76))+'px Georgia,serif';ctx.fillText(VOICES[PN.voice],W/2,clamp(H*.2,150,230));
     ctx.fillStyle='rgba(183,164,135,.9)';ctx.font='italic 15px Fraunces,Georgia,serif';ctx.fillText('Peace sign or tap here to change the sound',W/2,clamp(H*.2,150,230)+26);
-    hands.forEach(h=>{if(h.mouse||!h.pts)return;[4,8,12,16,20].forEach((ti,j)=>{const P=h.pts;if(j&&pkd(P[0],P[ti])<=pkd(P[0],P[ti-2])*1.1)return;ctx.fillStyle='#d9a441';ctx.beginPath();ctx.arc(P[ti].x,P[ti].y,7,0,7);ctx.fill();ctx.strokeStyle='#fff3d2';ctx.lineWidth=2;ctx.stroke();});});
+    hands.forEach(h=>{if(h.mouse||!h.pts)return;[8].forEach((ti,j)=>{const P=h.pts;if(pkd(P[0],P[8])<=pkd(P[0],P[6])*1.1)return;ctx.fillStyle='#d9a441';ctx.beginPath();ctx.arc(P[ti].x,P[ti].y,7,0,7);ctx.fill();ctx.strokeStyle='#fff3d2';ctx.lineWidth=2;ctx.stroke();});});
     drawHands('#f6ead2',.25);
   }
 };
